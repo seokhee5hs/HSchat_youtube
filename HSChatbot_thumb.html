@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한신 AI 또바기 - XR콘텐츠입문 교과학습 도우미</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gaegu:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f1f5f9; /* Slate-100 for cleaner background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 850px;
+            background: white;
+            /* Modern Soft Shadow */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .handwritten-font {
+            font-family: 'Gaegu', cursive;
+        }
+
+        /* Video List Area */
+        .visual-frame {
+            flex: 0 0 280px; /* Compact visual area */
+            background-color: #f8fafc;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* Scrollable List Container */
+        .video-list-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 16px;
+            scrollbar-width: thin;
+            /* Custom Scrollbar for Webkit */
+        }
+        .video-list-container::-webkit-scrollbar { width: 4px; }
+        .video-list-container::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 2px; }
+
+        /* Modern Video Card Style */
+        .video-card {
+            display: flex;
+            gap: 12px;
+            background: white;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            color: inherit;
+            align-items: center;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid transparent;
+        }
+        .video-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-color: #e2e8f0;
+        }
+
+        /* YouTube Logo Placeholder Style */
+        .video-thumb {
+            width: 80px;
+            height: 56px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #ef4444, #dc2626); /* Red Gradient */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.3);
+        }
+        
+        .video-info {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+        .video-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 4px;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .video-desc {
+            font-size: 0.7rem;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .video-tag {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            background-color: #f1f5f9;
+            color: #475569;
+            border-radius: 9999px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Q&A Section */
+        .qa-section {
+            padding: 20px; 
+            background: white;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+            overflow: hidden;
+            padding-bottom: 90px; /* Input area space */
+        }
+
+        /* Modern Card Box */
+        .qa-box {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f1f5f9;
+            flex-shrink: 0;
+        }
+
+        .qa-box.answer-box-wrapper {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            flex-shrink: 1;
+            background: #f8fafc; /* Slightly different bg for answer area */
+            border: none;
+        }
+
+        .qa-label {
+            display: inline-block;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #3b82f6;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .qa-label.answer {
+            color: #10b981; /* Green for answer */
+        }
+
+        .question-text {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .answer-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #334155;
+            white-space: pre-line;
+            text-align: left;
+            padding-right: 6px;
+        }
+        .answer-area::-webkit-scrollbar { width: 4px; }
+        .answer-area::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 2px; }
+
+        /* Input Dock */
+        .input-dock {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border-radius: 9999px;
+            padding: 6px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            z-index: 30;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .input-field {
+            flex-grow: 1;
+            padding: 10px 16px;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 0.95rem;
+            color: #1e293b;
+        }
+        .input-field::placeholder { color: #94a3b8; }
+
+        .send-btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        }
+        .send-btn:active { transform: scale(0.9); }
+
+        /* Tool Buttons */
+        .tool-btn {
+            flex-shrink: 0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .tool-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        /* Email Button (Floating) */
+        .email-btn {
+            position: absolute;
+            bottom: 85px;
+            right: 20px;
+            background: white;
+            color: #64748b;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+            cursor: pointer;
+            z-index: 25;
+            border: 1px solid #e2e8f0;
+        }
+        .email-btn:hover {
+            color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Settings Modal */
+        #settings-panel {
+            position: absolute; top: 60px; left: 20px;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+            border: 1px solid #e2e8f0;
+            padding: 20px; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            z-index: 50; width: 260px;
+        }
+        
+        /* Overlays */
+        .overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.2); backdrop-filter: blur(2px);
+            display: flex; align-items: center; justify-content: center; z-index: 60;
+        }
+        
+        /* Modal Box */
+        .modal-box {
+            background: white; 
+            padding: 24px; 
+            border-radius: 20px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); 
+            width: 90%; 
+            max-width: 340px;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Quiz Options Styling */
+        .quiz-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 14px;
+            margin-top: 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            font-size: 0.9rem;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .quiz-btn:hover { background: #f8fafc; border-color: #3b82f6; color: #3b82f6; }
+        .quiz-btn.correct { background: #dcfce7; border-color: #22c55e; color: #15803d; font-weight: 700; }
+        .quiz-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+        /* Header Styling */
+        .header-bg {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #1e40af;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <div class="header-bg flex justify-between items-center p-4 z-10 sticky top-0">
+        <div class="text-center w-full relative">
+            <button onclick="toggleSettings()" class="absolute left-0 top-1 text-gray-400 hover:text-slate-600 transition">
+                <i class="fas fa-cog text-lg"></i>
+            </button>
+            <h1 class="text-xl font-bold text-slate-800 tracking-tight">한신 AI 또바기</h1>
+            <div class="mt-1">
+                <span class="font-bold text-slate-400 tracking-tight">
+                    과목명: XR콘텐츠입문, 교수명: 오석희
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video List Area -->
+    <div class="visual-frame" id="visual-area">
+        <div class="bg-white px-4 py-3 border-b border-slate-100 flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-600 flex items-center gap-2">
+                <i class="fab fa-youtube text-red-500 text-lg"></i> 추천 영상
+            </span>
+            <span class="text-[10px] text-slate-400 font-medium">클릭하여 바로보기</span>
+        </div>
+        
+        <!-- List Container -->
+        <div id="video-list" class="video-list-container bg-slate-50">
+            <!-- Initial Placeholder -->
+            <div class="flex flex-col items-center justify-center h-full text-slate-400 text-center p-8 space-y-4 opacity-60">
+                <i class="fas fa-play-circle text-5xl text-slate-300"></i>
+                <div>
+                    <p class="text-sm font-bold text-slate-500">질문을 입력해보세요</p>
+                    <p class="text-xs mt-1">답변과 함께 관련 유튜브 영상을<br>이곳에 추천해드립니다.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q&A Section -->
+    <div class="qa-section">
+        <!-- Tool Buttons -->
+        <div class="flex gap-0 overflow-x-auto pb-2 no-scrollbar flex-shrink-0">
+            <button onclick="generateQuiz()" class="tool-btn bg-amber-50 text-amber-700 border-amber-100 hover:bg-amber-100">✨ 퀴즈</button>
+            <button onclick="openIdeaModal()" class="tool-btn bg-emerald-50 text-emerald-700 border-emerald-100 hover:bg-emerald-100">💡 아이디어</button>
+            <button onclick="openGlossaryModal()" class="tool-btn bg-violet-50 text-violet-700 border-violet-100 hover:bg-violet-100">📚 용어사전</button>
+            <button onclick="openCareerModal()" class="tool-btn bg-sky-50 text-sky-700 border-sky-100 hover:bg-sky-100">🚀 진로가이드</button>
+        </div>
+
+        <!-- Question Display Box -->
+        <div class="qa-box">
+            <span class="qa-label">Q. Question</span>
+            <div id="question-display" class="question-text text-slate-400 italic font-normal">
+                무엇이든 물어보세요...
+            </div>
+        </div>
+
+        <!-- Answer Box -->
+        <div class="qa-box answer-box-wrapper">
+            <span class="qa-label answer">A. Answer</span>
+            <div id="answer-text" class="answer-area">안녕하세요! <strong>한신 AI 또바기</strong>입니다. 😊<br>궁금한 내용을 물어보시면 상세한 답변과 함께<br><strong>유익한 유튜브 영상 리스트</strong>를 제공해 드릴게요.</div>
+        </div>
+    </div>
+
+    <!-- Email Button -->
+    <button onclick="showEmailModal()" class="email-btn group" title="교수님께 이메일 보내기">
+        <i class="fas fa-envelope text-xl group-hover:text-blue-500 transition-colors"></i>
+    </button>
+
+    <!-- Bottom Input Dock -->
+    <div class="input-dock">
+        <input type="text" id="user-input" class="input-field" placeholder="질문을 입력하세요..." onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()" class="send-btn">
+            <i class="fas fa-paper-plane text-sm"></i>
+        </button>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-panel" class="hidden">
+        <h3 class="font-bold text-slate-800 mb-3 text-sm flex items-center gap-2">
+            <i class="fas fa-sliders-h text-slate-400"></i> 설정
+        </h3>
+        <div class="mb-4">
+            <label class="block text-xs font-bold text-slate-500 mb-1.5">API Key</label>
+            <input type="password" id="api-key-input" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Gemini API Key 입력">
+        </div>
+        <div class="flex items-center justify-between">
+             <span class="text-xs font-bold text-slate-600">🔊 음성 답변 (TTS)</span>
+             <input type="checkbox" id="voice-mode-toggle" class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4" checked>
+        </div>
+    </div>
+
+    <!-- Input Modal -->
+    <div id="custom-modal" class="overlay" style="display: none;">
+        <div class="modal-box">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-800 mb-2"></h3>
+            <p id="modal-desc" class="text-sm text-slate-500 mb-4"></p>
+            <input type="text" id="modal-input" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl mb-5 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal()" class="px-4 py-2 text-sm font-bold text-slate-500 hover:bg-slate-100 rounded-lg transition">취소</button>
+                <button id="modal-confirm-btn" class="px-5 py-2 text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow-sm transition">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Service Selection Modal -->
+    <div id="email-modal" class="overlay" style="display: none;">
+        <div class="modal-box">
+            <h3 class="text-lg font-bold text-slate-800 mb-1 text-center">메일 보내기</h3>
+            <p class="text-xs text-slate-400 text-center mb-5">사용하실 메일 서비스를 선택해주세요</p>
+            
+            <div class="flex flex-col gap-3">
+                <!-- Default Removed -->
+                <button onclick="openEmailService('gmail')" class="p-3.5 border border-slate-100 rounded-xl hover:bg-red-50 hover:border-red-100 flex items-center gap-3 font-bold text-slate-700 text-sm transition group">
+                    <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-500 group-hover:bg-red-200">
+                        <i class="fab fa-google"></i>
+                    </div>
+                    Gmail (구글)
+                </button>
+                 <button onclick="openEmailService('outlook')" class="p-3.5 border border-slate-100 rounded-xl hover:bg-blue-50 hover:border-blue-100 flex items-center gap-3 font-bold text-slate-700 text-sm transition group">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-500 group-hover:bg-blue-200">
+                        <i class="fab fa-microsoft"></i>
+                    </div>
+                    Outlook (아웃룩)
+                </button>
+                <button onclick="openEmailService('naver')" class="p-3.5 border border-slate-100 rounded-xl hover:bg-green-50 hover:border-green-100 flex items-center gap-3 font-bold text-slate-700 text-sm transition group">
+                    <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-black text-xs group-hover:bg-green-200">N</div>
+                    네이버 메일
+                </button>
+            </div>
+            <button onclick="closeEmailModal()" class="mt-5 w-full py-2 text-slate-400 text-xs hover:text-slate-600 font-bold">닫기</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /* -------------------------------------------------------------------------- */
+    /* CONFIGURATION                                    */
+    /* -------------------------------------------------------------------------- */
+    const questionDisplay = document.getElementById('question-display');
+    const answerText = document.getElementById('answer-text');
+    const userInput = document.getElementById('user-input');
+    const apiKeyInput = document.getElementById('api-key-input');
+    const voiceToggle = document.getElementById('voice-mode-toggle');
+    const videoList = document.getElementById('video-list');
+    
+    // Modal Elements
+    const modal = document.getElementById('custom-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalInput = document.getElementById('modal-input');
+    const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+    let modalCallback = null;
+    
+    // Email Modal
+    const emailModal = document.getElementById('email-modal');
+
+    const apiKey = ""; 
+
+    function getApiKey() {
+        const userKey = apiKeyInput.value.trim();
+        if (userKey) return userKey;
+        return apiKey; 
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /* UI EVENTS                                        */
+    /* -------------------------------------------------------------------------- */
+    function toggleSettings() {
+        document.getElementById('settings-panel').classList.toggle('hidden');
+    }
+
+    apiKeyInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            if (apiKeyInput.value.trim().length > 0) {
+                alert("✅ API 키가 설정되었습니다!");
+                toggleSettings(); 
+            }
+        }
+    });
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') sendMessage();
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /* EMAIL LOGIC                                      */
+    /* -------------------------------------------------------------------------- */
+    function showEmailModal() {
+        emailModal.style.display = 'flex';
+    }
+
+    function closeEmailModal() {
+        emailModal.style.display = 'none';
+    }
+
+    function openEmailService(service) {
+        const email = "seokhee5@hs.ac.kr";
+        const subject = "[한신또바기] XR 질문있습니다";
+        const body = "오석희 교수님 안녕하세요,\nXR콘텐츠입문 수업 관련하여 질문드립니다.\n\n(내용을 입력하세요)";
+        
+        let url = "";
+        
+        switch(service) {
+            case 'gmail':
+                url = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                break;
+            case 'outlook':
+                 url = `https://outlook.office.com/mail/deeplink/compose?to=${email}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                break;
+            case 'naver':
+                url = `https://mail.naver.com/write/popup?to=${email}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                break;
+        }
+        
+        if(url) {
+            window.open(url, '_blank');
+        }
+        closeEmailModal();
+    }
+
+
+    /* -------------------------------------------------------------------------- */
+    /* MODAL LOGIC                                      */
+    /* -------------------------------------------------------------------------- */
+    function showModal(title, desc, placeholder, callback) {
+        modalTitle.textContent = title;
+        modalDesc.textContent = desc;
+        modalInput.placeholder = placeholder;
+        modalInput.value = '';
+        modalCallback = callback;
+        modal.style.display = 'flex'; 
+        modalInput.focus();
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+        modalCallback = null;
+    }
+
+    modalConfirmBtn.onclick = () => {
+        if(modalCallback && modalInput.value.trim()) {
+            const val = modalInput.value.trim();
+            const cb = modalCallback;
+            closeModal(); 
+            cb(val);
+        }
+    };
+    
+    modalInput.onkeypress = (e) => {
+        if(e.key === 'Enter' && modalCallback && modalInput.value.trim()) {
+            const val = modalInput.value.trim();
+            const cb = modalCallback;
+            closeModal();
+            cb(val);
+        }
+    };
+
+    /* -------------------------------------------------------------------------- */
+    /* MAIN APP LOGIC                                   */
+    /* -------------------------------------------------------------------------- */
+
+    const SYSTEM_PROMPT = `
+    너는 '한신 AI 또바기'라는 이름의 XR 콘텐츠 입문 과목 튜터야.
+    
+    **답변 규칙:**
+    1. 답변은 **10줄 내외**로 상세하고 친절하게 설명해줘.
+    2. 말투는 친절한 해요체.
+    3. JSON 포맷 필수.
+    
+    **유튜브 추천 규칙 (중요):**
+    - 답변 주제와 관련성이 높고, 조회수가 높거나 유명한(공신력 있는) 유튜브 영상 **5~10개**를 추천해줘.
+    - video_id 대신 **search_query**와 **expected_channel**을 생성해.
+    - 사용자가 클릭했을 때 정확한 검색 결과를 볼 수 있도록 구체적인 키워드를 사용해.
+    - "options"는 반드시 문자열 배열(["A", "B"])로 제공해 (객체 금지).
+    
+    JSON 포맷:
+    {
+        "type": "chat" | "quiz" | "idea" | "glossary" | "career",
+        "answer": "상세 답변 내용 (HTML 태그 <br> 사용 가능)",
+        "video_recommendations": [
+            {
+                "title": "영상 제목(예상)",
+                "search_query": "유튜브 검색어 (필수)",
+                "expected_channel": "채널명 (또는 '관련 채널')",
+                "description": "간단 소개 (한줄)"
+            },
+            ... (최대 10개)
+        ],
+        "quiz_data": {
+             "question": "문제",
+             "options": ["보기1", "보기2", "보기3", "보기4"],
+             "correct_index": 0,
+             "explanation": "해설"
+        }
+    }
+    `;
+
+    let conversationHistory = [
+        { role: "user", parts: [{ text: SYSTEM_PROMPT }] }
+    ];
+
+    /* Features */
+    async function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+        
+        updateQuestionUI(text);
+        userInput.value = '';
+        await processRequest(text, `사용자 질문: "${text}". 상세 답변과 유튜브 검색용 추천 리스트 10개를 JSON으로 작성해.`);
+    }
+
+    async function generateQuiz() {
+        updateQuestionUI("✨ XR 퀴즈 도전!");
+        await processRequest("XR 퀴즈.", "XR 관련 객관식 퀴즈 1개 생성. 관련 학습을 위한 검색어 5개 추천. options는 문자열 배열로.");
+    }
+
+    function openIdeaModal() {
+        showModal("💡 아이디어 팩토리", "주제 입력:", "예: 게임, 라이프케어, 교육, 역사...", (topic) => {
+            updateQuestionUI(`💡 주제: ${topic}`);
+            processRequest(`'${topic}' 아이디어.`, `주제: '${topic}'. 창의적인 XR 아이디어 제안 및 영감을 주는 검색어 5~10개 추천.`);
+        });
+    }
+
+    function openGlossaryModal() {
+        showModal("📚 용어 사전", "용어 입력:", "예: NeRF, HMD, 6DoF...", (term) => {
+            updateQuestionUI(`📚 용어: ${term}`);
+            processRequest(`'${term}' 용어 설명.`, `용어: '${term}'. 초보자를 위한 쉬운 설명과 관련 기술 검색어 추천.`);
+        });
+    }
+
+    function openCareerModal() {
+        showModal("🚀 진로 가이드", "관심사 입력:", "예: XR 개발자, UX디자이너, 게임프로그래머...", (interest) => {
+            updateQuestionUI(`🚀 관심사: ${interest}`);
+            processRequest(`'${interest}' 진로 추천.`, `관심사: '${interest}'. XR 관련 직무 추천 및 커리어 가이드 검색어 추천.`);
+        });
+    }
+
+    function updateQuestionUI(text) {
+        questionDisplay.textContent = text;
+        questionDisplay.classList.remove('text-slate-400', 'italic', 'font-normal');
+        questionDisplay.classList.add('text-blue-900', 'font-bold');
+    }
+
+    /* API Processing */
+    async function processRequest(userVisibleText, hiddenInstruction) {
+        // UI Loading State
+        userInput.disabled = true;
+        answerText.innerHTML = '<span class="text-slate-400 animate-pulse font-medium">답변과 추천 영상을 찾고 있어요... 🧐</span>';
+        
+        const response = await callGeminiText(hiddenInstruction || userVisibleText);
+
+        if (response && !response.error) {
+            try {
+                const jsonMatch = response.text.match(/\{[\s\S]*\}/);
+                let cleanJson = jsonMatch ? jsonMatch[0] : response.text;
+                const data = JSON.parse(cleanJson);
+                
+                // 1. Render Answer
+                renderAnswer(data);
+
+                // 2. Render Video List (Search Links)
+                renderVideoList(data.video_recommendations);
+
+                // 3. TTS
+                if (voiceToggle.checked && data.answer) {
+                    let ttsText = data.answer.replace(/<[^>]*>/g, '');
+                    if (data.type === 'quiz' && data.quiz_data) ttsText = "퀴즈입니다. " + data.quiz_data.question;
+                    if (ttsText.length > 200) ttsText = ttsText.substring(0, 200);
+                    playTTS(ttsText);
+                }
+                
+                conversationHistory.push({ role: "model", parts: [{ text: response.text }] });
+
+            } catch (e) {
+                console.warn("JSON Error:", e);
+                // Fallback
+                answerText.innerHTML = response.text.replace(/\n/g, '<br>');
+                renderVideoList([]); 
+            }
+        } else {
+            const errorMsg = response ? response.error : "알 수 없는 오류";
+            answerText.innerHTML = `<span class="text-red-500 font-bold">⚠️ 오류 발생:</span><br>${errorMsg}`;
+        }
+        userInput.disabled = false;
+        userInput.focus();
+    }
+
+    /* Render Functions */
+    function renderAnswer(data) {
+        let html = "";
+        const answer = data.answer ? data.answer.replace(/\n/g, '<br>') : "";
+
+        if (data.type === 'quiz' && data.quiz_data) {
+            html = `<div class="font-bold text-blue-900 mb-3 text-lg">🎯 XR 퀴즈!</div>`;
+            html += `<p class="mb-4 font-bold text-slate-800">${data.quiz_data.question}</p>`;
+            
+            // Safe options rendering
+            if (Array.isArray(data.quiz_data.options)) {
+                data.quiz_data.options.forEach((opt, idx) => {
+                    let optionText = opt;
+                    if (typeof opt === 'object' && opt !== null) {
+                        optionText = Object.values(opt)[0] || JSON.stringify(opt);
+                    }
+                    const expl = data.quiz_data.explanation ? data.quiz_data.explanation.replace(/'/g, "\\'") : "";
+                    html += `<button onclick="checkAnswer(this, ${idx}, ${data.quiz_data.correct_index}, '${expl}')" class="quiz-btn">${optionText}</button>`;
+                });
+            }
+            
+            html += `<div id="quiz-result" class="mt-4 p-3 bg-slate-50 rounded-lg text-sm hidden border border-slate-200"></div>`;
+        } else {
+            const headers = {
+                'idea': '<span class="text-emerald-600 text-lg">💡 아이디어 제안</span>',
+                'glossary': '<span class="text-violet-600 text-lg">📚 용어 설명</span>',
+                'career': '<span class="text-sky-600 text-lg">🚀 진로 추천</span>'
+            };
+            const header = headers[data.type] ? `<div class="font-bold mb-3">${headers[data.type]}</div>` : "";
+            html = header + answer;
+        }
+        answerText.innerHTML = html;
+    }
+
+    function renderVideoList(videos) {
+        videoList.innerHTML = ""; // Clear
+
+        if (!videos || videos.length === 0) {
+            videoList.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full text-slate-400 text-center p-8 space-y-4">
+                    <i class="fas fa-exclamation-circle text-3xl text-slate-300"></i>
+                    <p class="text-xs font-bold">추천할 영상을 찾지 못했습니다.</p>
+                </div>`;
+            return;
+        }
+
+        videos.forEach(v => {
+            // Link directly to YouTube Search
+            const query = encodeURIComponent(v.search_query);
+            const url = `https://www.youtube.com/results?search_query=${query}`;
+            
+            const card = document.createElement('a');
+            card.href = url;
+            card.target = "_blank";
+            card.className = "video-card group";
+            card.innerHTML = `
+                <div class="video-thumb">
+                    <i class="fab fa-youtube"></i>
+                </div>
+                <div class="video-info">
+                    <div class="video-title group-hover:text-blue-600 transition-colors">${v.title}</div>
+                    <div class="text-xs text-slate-500 mb-1">
+                        <span class="font-bold text-blue-600">${v.expected_channel}</span>
+                    </div>
+                    <div class="video-desc">${v.description}</div>
+                    <span class="video-tag">#${v.search_query}</span>
+                </div>
+            `;
+            videoList.appendChild(card);
+        });
+    }
+
+    window.checkAnswer = function(btn, selectedIdx, correctIdx, explanation) {
+        const parent = btn.parentElement;
+        const btns = parent.querySelectorAll('.quiz-btn');
+        const resultBox = parent.querySelector('#quiz-result');
+        btns.forEach(b => b.disabled = true);
+
+        if(selectedIdx === correctIdx) {
+            btn.classList.add('correct');
+            resultBox.innerHTML = `<span class="text-green-600 font-bold flex items-center gap-2"><i class="fas fa-check-circle"></i> 정답입니다!</span><p class="mt-1 text-slate-600">${explanation}</p>`;
+            if(voiceToggle.checked) playTTS("정답입니다!");
+        } else {
+            btn.classList.add('wrong');
+            btns[correctIdx].classList.add('correct');
+            resultBox.innerHTML = `<span class="text-red-500 font-bold flex items-center gap-2"><i class="fas fa-times-circle"></i> 아쉽네요!</span><p class="mt-1 text-slate-600">${explanation}</p>`;
+            if(voiceToggle.checked) playTTS("아쉬워요.");
+        }
+        resultBox.classList.remove('hidden');
+    };
+
+    /* API CALLS */
+    async function callGeminiText(prompt) {
+        const key = getApiKey();
+        if (!key) return { error: "API 키가 없습니다." };
+        
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
+        
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: conversationHistory.concat([{ role: "user", parts: [{ text: prompt }] }]),
+                    generationConfig: { responseMimeType: "application/json" },
+                    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
+                })
+            });
+            
+            const data = await response.json();
+            if (!response.ok) return { error: data.error?.message || "API Error" };
+            if (!data.candidates || !data.candidates[0].content) return { error: "No content generated" };
+            
+            return { text: data.candidates[0].content.parts[0].text };
+        } catch (error) {
+            return { error: "Network Error" };
+        }
+    }
+
+    async function playTTS(text) {
+        const key = getApiKey();
+        if (!key) return;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${key}`;
+        
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: text }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+                    }
+                })
+            });
+            if (!response.ok) return;
+            const data = await response.json();
+            const audioData = data.candidates[0].content.parts[0].inlineData.data;
+            const binaryString = atob(audioData);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) { bytes[i] = binaryString.charCodeAt(i); }
+            const wavBytes = pcmToWav(bytes, 24000);
+            const blob = new Blob([wavBytes], { type: 'audio/wav' });
+            const audioUrl = URL.createObjectURL(blob);
+            new Audio(audioUrl).play();
+        } catch (e) {
+            console.error("TTS Error", e);
+        }
+    }
+
+    function pcmToWav(pcmData, sampleRate) {
+        const header = new ArrayBuffer(44);
+        const view = new DataView(header);
+        const channels = 1; const bitDepth = 16;
+        writeString(view, 0, 'RIFF');
+        view.setUint32(4, 36 + pcmData.length, true);
+        writeString(view, 8, 'WAVE');
+        writeString(view, 12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, channels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * channels * (bitDepth / 8), true);
+        view.setUint16(32, channels * (bitDepth / 8), true);
+        view.setUint16(34, bitDepth, true);
+        writeString(view, 36, 'data');
+        view.setUint32(40, pcmData.length, true);
+        const tmp = new Uint8Array(header.byteLength + pcmData.byteLength);
+        tmp.set(new Uint8Array(header), 0);
+        tmp.set(pcmData, header.byteLength);
+        return tmp.buffer;
+    }
+    function writeString(view, offset, string) {
+        for (let i = 0; i < string.length; i++) {
+            view.setUint8(offset + i, string.charCodeAt(i));
+        }
+    }
+</script>
+</body>
+</html>
